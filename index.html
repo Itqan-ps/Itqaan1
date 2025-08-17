@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة إتقان - أداة الطالب</title>
+    <!-- Tailwind CSS CDN for a unified look -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f0f4f8;
+            color: #1a202c;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+        }
+        .btn-primary {
+            background-color: #004b93;
+            color: #fff;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn-primary:hover {
+            background-color: #003a72;
+            transform: translateY(-2px);
+        }
+        .input-field {
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: border-color 0.3s ease;
+            width: 100%;
+            height: 40px;
+            background-color: #fff;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #004b93;
+        }
+        .tab-button {
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+            border-radius: 9999px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .tab-button.active {
+            background-color: #fff;
+            color: #004b93;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .gpa-card {
+            background: #fff;
+        }
+        .grade-calc-card {
+            background: linear-gradient(135deg, #e6f6ff 0%, #dbe8f5 100%);
+        }
+        .cumulative-gpa-card {
+            background: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- Course Tree Specific Styles --- */
+        .course-tree-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 768px) {
+            .course-tree-container {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Treeview styling */
+        .treeview {
+            padding: 1rem;
+            border-radius: 1rem;
+            background-color: #f1f5f9;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .treeview ul, .treeview li {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        /* New category header style */
+        .category-header {
+            background-color: #003a72; /* Darker blue for categories */
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.3s ease;
+            font-size: 1.3rem; /* Larger font for category headers */
+            margin-top: 1rem; /* Space between categories */
+        }
+        .category-header:hover {
+            background-color: #002b5a; /* Even darker on hover */
+        }
+
+        .treeview .course-node {
+            cursor: pointer;
+            padding: 0.5rem 0.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            position: relative;
+        }
+        .course-node:hover, .course-node.focused {
+            background-color: #e2e8f0;
+        }
+        .course-node.active {
+            background-color: #004b93;
+            color: #fff;
+        }
+        .course-node.match {
+            background-color: #ffeb3b; /* Highlight color for search */
+            color: #1a202c;
+        }
+
+        .course-node .toggle-icon {
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        /* Rotates the toggle icon when collapsed (default state for non-expanded) */
+        .course-node.collapsed > .toggle-icon {
+            transform: rotate(-90deg);
+        }
+        /* Rotates the toggle icon when expanded */
+        .category-node.expanded > .category-header .toggle-icon,
+        .level-node.expanded > .level-header .toggle-icon {
+            transform: rotate(0deg); /* Back to default for expanded */
+        }
+        
+        /* Style for level headers (retained, slightly adjusted for hierarchy) */
+        .level-header {
+            font-weight: bold;
+            font-size: 1.25rem;
+            color: #004b93;
+            padding: 0.75rem 0.5rem;
+            cursor: pointer;
+            margin-right: 1.5rem; /* Indent levels within category */
+        }
+        .level-header:hover {
+            background-color: #e0e7f1; /* Lighter hover for sub-headers */
+        }
+
+        .treeview ul.nested {
+            margin-right: 1.5rem;
+            border-right: 1px solid #cbd5e0;
+            padding-right: 0.5rem;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.3s ease-out;
+        }
+        /* For category ul nested list */
+        .category-node > ul.nested {
+            margin-right: 0; /* No extra indent for category's direct nested list */
+            border-right: none; /* No border for category's direct nested list */
+        }
+
+        /* Expanded states for categories and levels */
+        .category-node.expanded > ul.nested {
+            max-height: 1000px; /* A large value to allow expansion */
+        }
+        .level-node.expanded > ul.nested {
+            max-height: 500px; /* A large value to allow expansion */
+        }
+
+        .treeview .prereq-link {
+            color: #004b93;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .prereq-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Details Panel */
+        .details-panel {
+            background-color: #fff;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-height: 400px;
+        }
+
+        .details-panel h3 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #004b93;
+            margin-bottom: 1rem;
+        }
+
+        /* Library Image Specific Styles */
+        .library-image-container {
+            position: relative;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .library-image {
+            max-width: 80%;
+            height: auto;
+            border-radius: 1rem; /* Consistent with .card */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Consistent with .card */
+            opacity: 0.8; /* Slightly less faded, as requested previously */
+            border: 2px solid rgba(0, 0, 0, 0.2); /* Softer black border for consistency */
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease;
+        }
+        .library-image:hover {
+            opacity: 1;
+            transform: scale(1.01); /* Subtle zoom on hover */
+        }
+
+        /* Service Item Styling */
+        .service-item {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease-in-out; /* More comprehensive transition */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            text-decoration: none; /* Remove underline for anchor tag */
+            color: inherit; /* Ensure text color is inherited */
+            position: relative; /* For potential future pseudo-element animations */
+        }
+
+        .service-item:hover {
+            transform: translateY(-5px) scale(1.02); /* More pronounced lift and slight scale */
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15); /* Stronger shadow */
+        }
+
+        /* Icon Animation on hover */
+        .service-item:hover svg {
+            transform: rotate(5deg) scale(1.1); /* Subtle rotation and zoom */
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* Specific styles for free services */
+        .service-item.free-service {
+            border: 2px solid #28a745; /* Green border */
+            background-color: #e6ffe6; /* Light green background */
+        }
+        .service-item.free-service svg {
+            color: #28a745; /* Green icon */
+        }
+        .service-item.free-service:hover {
+            background-color: #d4f8d4; /* Lighter green on hover */
+        }
+
+        /* Specific styles for paid services */
+        .service-item.paid-service {
+            border: 2px solid #004b93; /* Blue border - Primary blue */
+            background-color: #e0f2fe; /* Light blue background */
+        }
+        .service-item.paid-service svg {
+            color: #004b93; /* Blue icon - Primary blue */
+        }
+        .service-item.paid-service:hover {
+            background-color: #cce9ff; /* Lighter blue on hover */
+        }
+
+        /* Adjusted Navigation Font Size and hover animation */
+        header nav ul li a {
+            font-size: 0.875rem; /* Smaller font size for better fit (text-sm in Tailwind) */
+            display: flex; /* Ensure flex for consistent icon/text alignment */
+            align-items: center; /* Center items vertically */
+            white-space: nowrap; /* Prevent wrapping */
+            transition: color 0.3s ease; /* Smooth color transition for text */
+        }
+
+        header nav ul li a svg {
+            transition: transform 0.3s ease, fill 0.3s ease; /* Smooth transition for icon */
+        }
+
+        header nav ul li a:hover svg {
+            transform: scale(1.1) rotate(5deg); /* Slight scale and rotation on hover */
+            fill: #a7d9ff; /* Lighter blue on hover */
+        }
+        /* Footer Styles */
+        .footer-section {
+            padding: 2.5rem 1.5rem;
+            background: linear-gradient(135deg, #004b93 0%, #003a72 100%);
+            color: #fff;
+            border-top-left-radius: 1.5rem;
+            border-top-right-radius: 1.5rem;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .footer-column {
+            margin-bottom: 2rem;
+        }
+        .footer-column h4 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1.25rem;
+            color: #a7d9ff; /* Lighter blue for headings */
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+        .footer-column h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background-color: #a7d9ff; /* Underline for headings */
+            width: 50px; /* Short underline */
+            margin: 0 auto;
+        }
+        .footer-column ul li {
+            margin-bottom: 0.75rem;
+        }
+        .footer-column ul li a {
+            color: #e0f2fe; /* Light blue for links */
+            transition: color 0.2s ease, transform 0.2s ease;
+            display: inline-block;
+        }
+        .footer-column ul li a:hover {
+            color: #fff;
+            transform: translateX(5px); /* Slight movement on hover */
+        }
+        .social-icon {
+            color: #e0f2fe;
+            font-size: 1.75rem;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .social-icon:hover {
+            color: #fff;
+            transform: scale(1.1);
+        }
+        .copyright {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+            color: #e0f2fe;
+            font-size: 0.875rem;
+        }
+
+        /* Page Transition Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+
+        .main-section.animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .main-section.animate-out {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+
+        /* Styles for GPA tool buttons (retained) */
+        .gpa-tool-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .gpa-tool-button {
+            background-color: #004b93;
+            color: #fff;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .gpa-tool-button:hover {
+            background-color: #003a72;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .gpa-tool-button.active-tool {
+            background-color: #fff;
+            color: #004b93;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transform: translateY(0);
+        }
+
+        /* Styles for new tools */
+        .accordion-category-header { /* New style for top-level accordion headers */
+            background-color: #003a72; /* Darker blue for categories */
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.3s ease;
+            font-size: 1.3rem; /* Larger font for category headers */
+        }
+        .accordion-category-header:hover {
+            background-color: #002b5a;
+        }
+        .accordion-header {
+            background-color: #004b93;
+            color: white;
+            padding: 0.75rem 1rem; /* Slightly smaller padding for sub-items */
+            border-radius: 0.5rem; /* Slightly smaller radius for sub-items */
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.3s ease;
+            margin-right: 1.5rem; /* Indent for sub-items */
+        }
+        .accordion-header:hover {
+            background-color: #003a72;
+        }
+        .accordion-content {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+            margin-right: 1.5rem; /* Indent for content */
+        }
+        .accordion-item.expanded > .accordion-content,
+        .accordion-category-item.expanded > .accordion-content { /* Apply to direct accordion-content children */
+            max-height: 500px; /* Adjust as needed for content length */
+            padding: 1rem;
+        }
+        .accordion-item.expanded > .accordion-header .toggle-icon,
+        .accordion-category-item.expanded > .accordion-category-header .toggle-icon {
+            transform: rotate(180deg);
+        }
+        .accordion-category-item ul { /* Style for nested list inside category */
+            padding-right: 0; /* Remove default ul padding */
+            margin-right: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .accordion-category-item.expanded > ul {
+            max-height: 1000px; /* Large value to ensure all sub-items show */
+        }
+
+        /* NEW CSS for steam effect on "Course Files" link */
+        #course-files-nav-link {
+            position: relative; /* Needed for absolute positioning of pseudo-element */
+            overflow: hidden; /* To contain the steam effect */
+        }
+
+        #course-files-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; /* Start slightly below the button */
+            left: 50%;
+            transform: translateX(-50%) scale(0); /* Start scaled down and centered */
+            width: 30px; /* Small initial size */
+            height: 30px;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none; /* Ensure it doesn't block interaction */
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            z-index: -1; /* Behind the text/icon */
+        }
+
+        #course-files-nav-link:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-25px) scale(1.5); /* Move up, scale up, and fade in */
+        }
+
+        /* Style for loading spinner */
+        .loader {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid #004b93; /* Blue */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none; /* Hidden by default */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Specific styles for the Interview Prep service item */
+        .service-item.interview-prep {
+            position: relative; /* For the background image */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: #fff; /* White text for better readability on image */
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5); /* Text shadow for clarity */
+            overflow: hidden; /* Ensure image doesn't spill */
+            border: 2px solid #28a745; /* Green border for free service */
+        }
+        .service-item.interview-prep::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.4); /* Dark overlay to make text readable */
+            z-index: 1;
+        }
+        .service-item.interview-prep > * {
+            position: relative;
+            z-index: 2; /* Bring content above the overlay */
+        }
+        .service-item.interview-prep svg {
+            color: #fff; /* White icon for better visibility on dark overlay */
+        }
+        .service-item.interview-prep:hover {
+            background-size: 110%; /* Subtle zoom on hover for the background image */
+        }
+    </style>
+</head>
+<body class="bg-[#f0f4f8] text-[#1a202c]">
+    <!-- Header -->
+    <header class="bg-[#004b93] text-white py-6 shadow-md">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <!-- Platform Logo and Name -->
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <!-- NEW SVG Logo for Itqan Platform (Book and Grad Cap) -->
+                <a href="#" onclick="showSection('hero-section'); return false;" class="flex items-center space-x-4 space-x-reverse">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="ml-2 text-white">
+                        <path d="M21 2H7C5.895 2 5 2.895 5 4V20C5 21.105 5.895 22 7 22H21C22.105 22 23 21.105 23 20V4C23 2.895 22.105 2 21 2ZM19 4L19.001 20H7C6.448 20 6 19.552 6 19V5C6 4.448 6.448 4 7 4H19ZM9 8L9.001 10H17V8H9ZM9 12L9.001 14H17V12H9ZM9 16L9.001 18H17V16H9Z" fill="currentColor"/>
+                        <path d="M3 6V22H19.5V23H3C1.895 23 1 22.105 1 21V5C1 3.895 1.895 3 3 3H5V4C5 4.552 4.552 5 4 5C3.448 5 3 5.448 3 6Z" fill="currentColor" opacity="0.7"/>
+                    </svg>
+                    <h1 class="text-xl font-bold text-white">
+                        منصة إتقان
+                    </h1>
+                </a>
+            </div>
+            <nav class="flex items-center">
+                <ul class="flex space-x-6 space-x-reverse">
+                    <!-- Nav items with icons -->
+                    <!-- Updated: Link to GPA Tools section -->
+                    <li><a href="#" onclick="showSection('gpa-tools')" class="hover:text-gray-300">
+                        <svg class="h-6 w-6 ml-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        أدوات الطالب
+                    </a></li>
+                    <!-- NEW: Course Files Tab -->
+                    <li><a id="course-files-nav-link" href="#" onclick="showSection('course-files-section')" class="hover:text-gray-300">
+                        <svg class="h-6 w-6 ml-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-2 16H6v-2h6v2zm4-4H6v-2h10v2zm0-4H6V8h10v2z"/></svg>
+                        ملفات المواد
+                    </a></li>
+                    <li><a href="#" onclick="showSection('course-tree-section')" class="hover:text-gray-300">
+                        <svg class="h-6 w-6 ml-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.6c-4.43 0-8 3.57-8 8s3.57 8 8 8c1.39 0 2.73-.39 3.86-1.07l3.65 3.65c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41l-3.65-3.65A7.95 7.95 0 0020 10.6c0-4.43-3.57-8-8-8zm-5.4 7.2c0-3 2.45-5.45 5.45-5.45s5.45 2.45 5.45 5.45-2.45 5.45-5.45 5.45-5.45-2.45-5.45-5.45z"/></svg>
+                        شجرة المواد
+                    </a></li>
+                    <li><a href="#" onclick="showSection('library-section')" class="hover:text-gray-300">
+                        <svg class="h-6 w-6 ml-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 2c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2H4zm8 16H6v-2h6v2zm4-4H6v-2h10v2zm0-4H6V8h10v2z"/></svg>
+                        مكتبة المراجع
+                    </a></li>
+                    <!-- Services Tab -->
+                    <li><a href="#" onclick="showSection('services-section')" class="hover:text-gray-300">
+                        <svg class="h-6 w-6 ml-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        خدماتنا
+                    </a></li>
+                    <!-- New Telegram Link in Nav for direct access -->
+                    <li><a href="https://t.me/yazanxosaid" target="_blank" class="hover:text-gray-300">
+                        <svg class="h-6 w-6 ml-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 6H6v-2h8v2z"/></svg>
+                        تيليجرام
+                    </a></li>
+                    <!-- Contact Us with a pop-up menu -->
+                    <li>
+                        <div class="relative">
+                            <a href="#" onclick="toggleContactMenu(event)" class="hover:text-gray-300">
+                                <svg class="h-6 w-6 ml-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                اتصل بنا
+                            </a>
+                            <div id="contact-menu" class="absolute hidden bg-white shadow-lg rounded-xl p-4 w-64 mt-2 left-0 z-50">
+                                <a href="https://wa.me/972568401548" target="_blank" class="flex items-center space-x-2 space-x-reverse p-3 hover:bg-gray-100 rounded-lg transition-colors">
+                                    <svg class="w-6 h-6 fill-[#25D366]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Pro 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2022 Fonticons, Inc. --><path d="M380.9 97.1C339.4 55.4 283.4 32 224.2 32c-97.1 0-176 78.9-176 176c0 36.3 11 70.3 32.2 99.4L32 480l105.4-29.6c27.1 14.9 57.3 23.6 88.8 23.6c97.1 0 176-78.9 176-176c0-59.2-23.4-115.2-64.9-156.9zM224.2 448c-30.8 0-60.9-8.8-87.8-25.2L74.8 448l18.4-64.3c-21.6-32.6-34.7-72.2-34.7-113.7c0-85.3 69.2-154.5 154.5-154.5c41.3 0 79.9 16.1 109.1 45.3c29.1 29.1 45.3 67.7 45.3 109.1c0 85.3-69.2 154.5-154.5 154.5zM337.3 294c-2.4-1.2-14.5-7.2-16.7-8.1-2.2-.9-3.8-1.3-5.4 1.3-1.6 2.6-6.2 7.2-7.6 8.6-1.4 1.4-2.8 1.6-5.2 .5-2.4-1.2-10.4-3.8-19.8-12.2-7.4-6.5-12.4-14.6-13.8-16.9-1.4-2.2-.1-3.4 1.1-4.7 1.2-1.2 2.6-2.6 3.8-3.9 1.2-1.2 1.6-2.4 2.4-4 .8-1.6 .4-3 .1-4.7-.3-1.6-2.4-5.8-3.4-8.1-1-.8-2-1.7-2.6-2.2-.6-.5-1.3-.9-2.2-.9-1 0-1.6-.2-2.6-.2-1 0-2.6.4-3.8 1.9-1.2 1.5-4.6 4.5-5.6 5.8-1 1.3-2 2.4-.8 4 1.2 1.6 4.5 7 5.6 8.3 1.1 1.2 2.1 1.3 3.4 .8 1.2-.5 7.8-3.2 9.4-4 1.6-.8 3.2-.2 4.4 1 1.2 1.2 4 11.2 4 12.6 0 1.4-1.2 2.6-2.4 3.8-1.2 1.2-2.6 1.3-3.8 .5z"/></svg>
+                                    <span class="text-gray-800 font-medium">واتساب</span>
+                                </a>
+                                <a href="mailto:yazanabokaheal@gmail.com" class="flex items-center space-x-2 space-x-reverse p-3 hover:bg-gray-100 rounded-lg transition-colors">
+                                    <svg class="w-6 h-6 fill-[#DB4437]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M464 64C490.5 64 512 85.49 512 112V400C512 426.5 490.5 448 464 448H48C21.49 448 0 426.5 0 400V112C0 85.49 21.49 64 48 64H464zM226.5 292.8c9.576 8.242 21.43 12.37 33.49 12.37s23.91-4.13 33.49-12.37L448 174.7V392H64V174.7L226.5 292.8zM447.2 135.2L269.4 267.4c-8.992 7.804-20.91 11.95-32.96 11.95c-12.06 0-23.98-4.148-32.97-11.95L64.84 135.2C71.37 129.5 79.52 128 87.72 128H424.3c8.203 0 16.35 1.547 22.88 7.234z"/></svg>
+                                    <span class="text-gray-800 font-medium">البريد الإلكتروني</span>
+                                </a>
+                                <a href="https://t.me/yazanxosaid" target="_blank" class="flex items-center space-x-2 space-x-reverse p-3 hover:bg-gray-100 rounded-lg transition-colors">
+                                    <svg class="w-6 h-6 fill-[#0088CC]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><path d="M248 8C111.9 8 0 119.9 0 256s111.9 248 248 248 248-111.9 248-248S384.1 8 248 8zm99.6 179.6l-50.6 56.4-53.7-50.6c-4.9-4.6-11.2-7-17.6-7-6.4 0-12.8 2.4-17.6 7l-15.5 14.5-12.1-12.1-28.7-26.9c-4.6-4.9-10.9-7-17.6-7-6.4 0-12.8 2.4-17.6 7l-35.3 33.2-12.1-12.1-28.7-26.9c-4.6 4.9-10.9 7-17.6 7-6.4 0-12.8 2.4-17.6 7L13.7 205.8c-4.6 4.9-6.9 11.2-6.9 17.6 0 6.4 2.4 12.8 7 17.6l12.1 12.1 26.9 28.7c4.6 4.9 10.9 7 17.6 7 6.4 0 12.8-2.4 17.6-7l15.5-14.5 12.1 12.1 28.7 26.9c4.6 4.9 10.9 7 17.6 7 6.4 0 12.8-2.4 17.6-7l35.3-33.2 12.1 12.1 26.9 28.7c4.6 4.9 10.9 7 17.6 7 6.4 0 12.8-2.4 17.6-7l50.6-56.4 53.7-50.6c4.9 4.6 11.2 7 17.6 7 6.4 0 12.8-2.4 17.6-7l12.1-12.1 28.7-26.9c4.9-4.6 7-10.9 7-17.6 0-6.4-2.4-12.8-7-17.6l-35.3-33.2z"/></svg>
+                                    <span class="text-gray-800 font-medium">English Literature - QOU</span>
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <header id="hero-section" class="main-section bg-gradient-to-br from-blue-500 to-indigo-600 text-white py-20 px-4 text-center rounded-lg m-4 shadow-xl">
+        <div class="container mx-auto">
+            <h1 class="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
+                أهلاً بك في منصة إتقان!
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 opacity-90">
+                رفيقك الأكاديمي الشامل نحو التميز.
+            </p>
+            <!-- Moved the descriptive text here, inside the hero-section -->
+            <p class="text-center text-white text-lg leading-relaxed mb-12 max-w-3xl mx-auto">
+                تمثل هذه المنصة إطارًا أكاديميًا شاملاً يهدف إلى خدمة الطالب وتسهيل مسيرته التعليمية من خلال بيئة رقمية حديثة تجمع بين الدقة والموثوقية. فهي ليست مجرد مساحة إلكترونية، بل منظومة متكاملة تدعم التطور الأكاديمي، وتوفر للطالب وسيلة عملية لمتابعة تقدمه، وتعزز قدرته على تنظيم جهوده العلمية بما يواكب متطلبات الحياة الجامعية المعاصرة. كما تسعى المنصة إلى تمكين الطلبة من الاستفادة من حلول تقنية مبتكرة تسهم في تحسين جودة مخرجاتهم الأكاديمية، وتمنحهم تجربة تعليمية أكثر سلاسة وفاعلية، بما يتماشى مع معايير التميز والريادة في المجال الجامعي.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="showSection('gpa-tools')" class="bg-white text-blue-700 hover:bg-blue-100 font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                    ابدأ رحلتك
+                </button>
+                <!-- NEW BUTTON: Benefit from services -->
+                <button onclick="showSection('services-section')" class="bg-white text-green-700 hover:bg-green-100 font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                    استفد من خدماتنا المدفوعة والمجانية
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Holder - Now only contains the dynamic sections -->
+    <main class="container mx-auto px-6 py-12">
+        <!-- The static title "أدوات أكاديمية متكاملة" and descriptive paragraph are removed from here -->
+
+        <!-- GPA Tools Section -->
+        <div id="gpa-tools" class="main-section hidden">
+            <h2 class="text-3xl font-extrabold mb-8 text-[#004b93] text-center">أدوات الطالب</h2>
+            
+            <!-- GPA Tool Navigation Buttons -->
+            <div class="gpa-tool-buttons">
+                <button id="btn-gpa-convert" class="gpa-tool-button active-tool" onclick="showGpaTool('gpa-convert-wrapper', this)">
+                    تحويل المعدل
+                </button>
+                <button id="btn-grade-calc" class="gpa-tool-button" onclick="showGpaTool('grade-calc-wrapper', this)">
+                    حساب علامة المادة
+                </button>
+                <button id="btn-final-needed" class="gpa-tool-button" onclick="showGpaTool('final-needed-wrapper', this)">
+                    حساب علامة النهائي المطلوبة
+                </button>
+                <button id="btn-cumulative-gpa" class="gpa-tool-button" onclick="showGpaTool('cumulative-gpa-wrapper', this)">
+                    حساب المعدل التراكمي
+                </button>
+            </div>
+
+            <!-- GPA Conversion Tab Content -->
+            <div id="gpa-convert-wrapper" class="gpa-tool-content">
+                <div id="gpa-convert" class="card p-8 mb-8 gpa-card">
+                    <h3 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ml-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        تحويل المعدل
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="gpa100" class="block text-gray-700 font-bold mb-2">المعدل من 100</label>
+                            <input type="number" id="gpa100" class="input-field" placeholder="" oninput="convertGPA(this.value, 'to4')">
+                        </div>
+                        <div>
+                            <label for="gpa4" class="block text-gray-700 font-bold mb-2">المعدل من 4</label>
+                            <input type="number" id="gpa4" class="input-field" placeholder="" oninput="convertGPA(this.value, 'to100')">
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 rounded-lg bg-blue-50 border-l-4 border-blue-400">
+                        <h4 class="text-lg font-bold">النتيجة:</h4>
+                        <p id="gpa-result" class="text-xl font-semibold mt-2">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject Grade Calculation Tab Content -->
+            <div id="grade-calc-wrapper" class="gpa-tool-content hidden">
+                <div id="grade-calc" class="card p-8 mb-8 grade-calc-card">
+                    <h3 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ml-3 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 4h-6m0 4h6m-5 5H7a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        حساب علامة المادة
+                    </h3>
+                    
+                    <!-- القسم الأول: حساب العلامة الكلية من العلامات الجزئية -->
+                    <div class="bg-white p-6 rounded-lg mb-6 border-l-4 border-cyan-500 shadow-md">
+                        <h4 class="text-xl font-bold mb-4 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            حساب العلامة الكلية للمادة
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                            <div>
+                                <label for="midterm" class="block text-gray-700 font-bold mb-2">علامة النصفي (45%)</label>
+                                <input type="number" id="midterm" class="input-field" placeholder="">
+                            </div>
+                            <div>
+                                <label for="activity" class="block text-gray-700 font-bold mb-2">علامة النشاط (10%)</label>
+                                <input type="number" id="activity" class="input-field" placeholder="">
+                            </div>
+                            <div>
+                                <label for="final" class="block text-gray-700 font-bold mb-2">علامة النهائي (45%)</label>
+                                <input type="number" id="final" class="input-field" placeholder="">
+                            </div>
+                        </div>
+                        <button onclick="calculateSubjectGrade()" class="btn-primary w-full mt-4">احسب علامة المادة</button>
+                        <div class="mt-4 p-4 rounded-lg bg-gray-200 border-l-4 border-gray-400">
+                            <h4 class="text-lg font-bold">النتيجة:</h4>
+                            <p id="grade-result" class="text-xl font-semibold mt-2"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Needed Grade Calculation Tab Content (Originally part of grade-calc) -->
+            <div id="final-needed-wrapper" class="gpa-tool-content hidden">
+                <div class="card p-8 mb-8 grade-calc-card">
+                    <h3 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ml-3 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        حساب علامة النهائي المطلوبة
+                    </h3>
+                    <div class="bg-white p-6 rounded-lg border-l-4 border-cyan-500 shadow-md">
+                        <h4 class="text-xl font-bold mb-4 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            حساب علامة النهائي المطلوبة
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                            <div>
+                                <label for="midterm-needed" class="block text-gray-700 font-bold mb-2">علامة النصفي</label>
+                                <input type="number" id="midterm-needed" class="input-field" placeholder="">
+                            </div>
+                            <div>
+                                <label for="activity-needed" class="block text-gray-700 font-bold mb-2">علامة النشاط</label>
+                                <input type="number" id="activity-needed" class="input-field" placeholder="">
+                            </div>
+                            <div>
+                                <label for="total-needed" class="block text-gray-700 font-bold mb-2">العلامة الكلية المطلوبة</label>
+                                <input type="number" id="total-needed" class="input-field" placeholder="">
+                            </div>
+                        </div>
+                        <button onclick="calculateFinalNeeded()" class="btn-primary w-full mt-4">احسب علامة النهائي</button>
+                        <div class="mt-4 p-4 rounded-lg bg-gray-200 border-l-4 border-gray-400">
+                            <h4 class="text-lg font-bold">النتيجة:</h4>
+                            <p id="final-needed-result" class="text-xl font-semibold mt-2"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cumulative GPA Calculation Tab Content -->
+            <div id="cumulative-gpa-wrapper" class="gpa-tool-content hidden">
+                <div id="cumulative-gpa" class="card p-8 mb-8 cumulative-gpa-card">
+                    <h3 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ml-3 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 3m0 0l-3 3m3-3h12a3 3 0 013 3v2a3 3 0 01-3 3h-12a3 3 0 00-3 3v2a3 3 0 003 3h7.586a1 1 0 00.707-.293l3.414-3.414a1 1 0 000-1.414l-3.414-3.414a1 1 0 00-.707-.293H12" />
+                        </svg>
+                        حساب المعدل التراكمي
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="prev-gpa" class="block text-gray-700 font-bold mb-2">معدل الفصل السابق (من 100)</label>
+                            <input type="number" id="prev-gpa" class="input-field" placeholder="" oninput="saveData()">
+                        </div>
+                        <div>
+                            <label for="prev-hours" class="block text-gray-700 font-bold mb-2">عدد الساعات المقطوعة قبل هذا الفصل</label>
+                            <input type="number" id="prev-hours" class="input-field" placeholder="" oninput="saveData()">
+                        </div>
+                    </div>
+                    
+                    <hr class="my-6 border-dashed border-gray-300">
+                    
+                    <h4 class="text-xl font-bold mb-4 text-[#004b93]">مواد الفصل الحالي</h4>
+
+                    <div id="subjects-container">
+                    </div>
+
+                    <button onclick="addSubjectRow()" class="btn-primary flex items-center mt-4 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        إضافة مادة جديدة
+                    </button>
+                    
+                    <button onclick="calculateCumulativeGPA()" class="btn-primary w-full">احسب المعدل التراكمي</button>
+
+                    <div class="mt-6 p-4 rounded-lg bg-teal-50 border-l-4 border-teal-400">
+                        <h4 class="text-lg font-bold">معدل الفصل الحالي: <span id="semester-gpa-result" class="text-xl font-semibold">...</span></h4>
+                        <h4 class="text-lg font-bold mt-2">المعدل التراكمي الجديد: <span id="cumulative-gpa-result" class="text-xl font-semibold">...</span></h4>
+                        <p id="total-hours-result" class="text-sm text-gray-600 mt-1">...</p>
+                        <div id="error-message" class="text-sm text-red-600 mt-2" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telegram Section -->
+        <div id="telegram-section" class="main-section hidden">
+            <h2 class="text-3xl font-extrabold mb-8 text-[#004b93] text-center">انضم إلينا على تيليجرام!</h2>
+            <div class="card p-8 mb-8 text-center">
+                <p class="text-gray-700 mb-6 text-lg">
+                    انضم إلى مجتمعنا على تيليجرام لتبقى على اطلاع بآخر التحديثات، النصائح، والمناقشات الأكاديمية.
+                </p>
+                <p class="text-blue-600 font-semibold text-xl cursor-pointer hover:underline mb-4" onclick="window.open('https://t.me/yazanxosaid', '_blank')">
+                    اضغط هنا للانضمام إلى صفحتنا.
+                </p>
+                <button onclick="window.open('https://t.me/yazanxosaid', '_blank')" class="btn-primary mt-4">
+                    <svg class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 6H6v-2h8v2z"/></svg>
+                    انضم الآن
+                </button>
+            </div>
+        </div>
+
+        <!-- Course Files Section -->
+        <div id="course-files-section" class="main-section hidden card p-8 mb-8 mt-12">
+            <h2 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                <svg class="h-8 w-8 ml-3 text-blue-500" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 4c0-1.1.9-2 2-2h8.5L20 7.5V20c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V4zm2-1h8v5h5v11H6V3zm9 0v6H9V3h6z"/></svg>
+                ملفات المواد
+            </h2>
+            <p class="text-gray-700 mb-6">
+                هنا يمكنك تصفح وتحميل ملخصات، أسئلة امتحانات سابقة، ومصادر إضافية لموادك الدراسية.
+            </p>
+
+            <div class="mt-8 text-center">
+                <!-- Explanation for the button -->
+                <p class="text-gray-800 mb-4 text-lg">
+                    عند الضغط على هذا الزر، سيتم تحويلكم إلى صفحة Google Drive حيث ستجدون جميع ملفات التخصص والتي يحتاجها الطلاب.
+                </p>
+                <button onclick="window.open('https://drive.google.com/drive/folders/1MVw5pf2e-zOtq51KimqrzuW2IgvssE0V?usp=drive_link', '_blank')" class="btn-primary">
+                    استعراض المزيد من الملفات
+                </button>
+            </div>
+        </div>
+
+        <!-- Course Tree Section - NEW IMPLEMENTATION -->
+        <div id="course-tree-section" class="main-section hidden card p-8 mb-8 mt-12">
+            <h2 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ml-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+                شجرة المواد الدراسية
+            </h2>
+            
+            <!-- Controls and Search -->
+            <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <input type="text" id="course-search" class="input-field flex-grow" placeholder="بحث باسم المادة أو رقمها..." oninput="filterTree()">
+                <div class="flex space-x-2 space-x-reverse">
+                    <button onclick="toggleExpandAll(true)" class="btn-primary flex-1 whitespace-nowrap px-4 py-2">فتح الكل</button>
+                    <button onclick="toggleExpandAll(false)" class="btn-primary flex-1 whitespace-nowrap px-4 py-2">إغلاق الكل</button>
+                </div>
+            </div>
+
+            <!-- Tree and Details Panel -->
+            <div class="course-tree-container">
+                <!-- Tree Section -->
+                <div class="treeview card" id="course-tree-view" role="tree" aria-label="شجرة المواد الدراسية">
+                    <!-- The tree will be rendered here by JavaScript -->
+                </div>
+                
+                <!-- Details Panel -->
+                <div class="details-panel" id="course-details-panel">
+                    <h3 id="details-title">تفاصيل المادة</h3>
+                    <p id="details-content" class="text-gray-700">
+                        <span class="font-bold">اضغط على أي مادة في الشجرة لعرض تفاصيلها هنا.</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Library Section -->
+        <div id="library-section" class="main-section hidden card p-8 mb-8 mt-12">
+            <h2 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                <svg class="h-8 w-8 ml-3 text-blue-500" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 2c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2H4zm8 16H6v-2h6v2zm4-4H6v-2h10v2zm0-4H6V8h10v2z"/></svg>
+                مكتبة المراجع
+            </h2>
+            <p class="text-gray-700 mb-6">
+                هنا تجد مجموعة مختارة من المراجع والكتب، وقنوات يوتيوب، وبودكاست التي تساعدك في رحلتك الأكاديمية وفي تطوير مهاراتك اللغوية.
+            </p>
+
+            <!-- Added Library Image -->
+            <div class="library-image-container">
+                <img src="https://tecuniv25.wordpress.com/wp-content/uploads/2019/02/cropped-1420938829-amazing-libraries-27-880.jpg" alt="[صورة لمكتبة مذهلة]" class="library-image">
+            </div>
+
+            <!-- Books Section - Updated -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-200 pb-2 text-[#004b93]">
+                    📚 مصادر أكاديمية للكتب والمقالات
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Book/Resource Card 1: Frankenstein -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Frankenstein by Mary Shelley</h4>
+                        <p class="text-gray-600 text-sm mb-2">رواية كلاسيكية</p>
+                        <p class="text-gray-700">نسخة مجانية من الرواية القوطية الكلاسيكية، مفيدة لدراسة الأدب الإنجليزي.</p>
+                        <a href="https://www.gutenberg.org/ebooks/84" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اقرأ الكتاب →</a>
+                    </div>
+                    <!-- Book/Resource Card 2: Purdue OWL -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Purdue Online Writing Lab (OWL)</h4>
+                        <p class="text-gray-600 text-sm mb-2">دليل الكتابة الأكاديمية</p>
+                        <p class="text-gray-700">مصدر شامل لقواعد الكتابة، التوثيق (MLA/APA)، والقواعد النحوية.</p>
+                        <a href="https://owl.purdue.edu/owl/index.html" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للموقع →</a>
+                    </div>
+                    <!-- Book/Resource Card 3: Literary Devices -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Literary Devices Website</h4>
+                        <p class="text-gray-600 text-sm mb-2">قاموس المصطلحات الأدبية</p>
+                        <p class="text-gray-700">موقع رائع لفهم وتوضيح المصطلحات والتقنيات الأدبية المختلفة.</p>
+                        <a href="https://literarydevices.net/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">تصفح المصطلحات →</a>
+                    </div>
+                    <!-- Book/Resource Card 4: Internet Archive -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Internet Archive - English Literature</h4>
+                        <p class="text-gray-600 text-sm mb-2">أرشيف كتب الأدب الإنجليزي</p>
+                        <p class="text-gray-700">ملايين الكتب والمقالات في الأدب الإنجليزي، العديد منها متاح للقراءة المجانية.</p>
+                        <a href="https://archive.org/details/texts?query=english+literature" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">استكشف الأرشيف →</a>
+                    </div>
+                     <!-- Book/Resource Card 5: Project Gutenberg -->
+                     <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Project Gutenberg - English Books</h4>
+                        <p class="text-gray-600 text-sm mb-2">كتب رقمية مجانية</p>
+                        <p class="text-gray-700">مكتبة ضخمة تضم آلاف الكتب الإنجليزية المجانية ضمن الملكية العامة.</p>
+                        <a href="https://www.gutenberg.org/browse/languages/en" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">تصفح الكتب →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- YouTube Channels Section - Updated -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-200 pb-2 text-[#004b93]">
+                    ▶️ قنوات يوتيوب لتطوير اللغة
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- YouTube Channel 1: BBC Learning English -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">BBC Learning English</h4>
+                        <p class="text-gray-600 text-sm mb-2">مهارات متعددة</p>
+                        <p class="text-gray-700">قناة من هيئة الإذاعة البريطانية تقدم دروسًا مصغرة في النطق والقواعد والمفردات.</p>
+                        <a href="https://www.youtube.com/user/bbclearningenglish" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للقناة →</a>
+                    </div>
+                    <!-- YouTube Channel 2: CrashCourse -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">CrashCourse</h4>
+                        <p class="text-gray-600 text-sm mb-2">الاستماع والفهم</p>
+                        <p class="text-gray-700">تقدم ملخصات سريعة ومعمقة لمواضيع تاريخية وأدبية وعلمية باللغة الإنجليزية.</p>
+                        <a href="https://www.youtube.com/user/crashcourse" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للقناة →</a>
+                    </div>
+                    <!-- YouTube Channel 3: Learn English with Papa Teach Me -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Learn English with Papa Teach Me</h4>
+                        <p class="text-gray-600 text-sm mb-2">قواعد ومفردات ممتعة</p>
+                        <p class="text-gray-700">دروس لغة إنجليزية ممتعة وسهلة الفهم، مع تركيز على القواعد والمفردات.</p>
+                        <a href="https://www.youtube.com/@PapaTeachMe" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للقناة →</a>
+                    </div>
+                    <!-- YouTube Channel 4: Rachel's English -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Rachel's English</h4>
+                        <p class="text-gray-600 text-sm mb-2">النطق واللهجة الأمريكية</p>
+                        <p class="text-gray-700">قناة ممتازة لتعلم النطق الصحيح واللهجة الأمريكية بوضوح.</p>
+                        <a href="https://www.youtube.com/@RachelsEnglish" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للقناة →</a>
+                    </div>
+                    <!-- YouTube Channel 5: VOA Learning English -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">VOA Learning English</h4>
+                        <p class="text-gray-600 text-sm mb-2">تعلم الإنجليزية عبر الأخبار</p>
+                        <p class="text-700">تعلم الإنجليزية من خلال الأخبار والمقالات بمستوى مبسط وبنطق واضح.</p>
+                        <a href="https://www.youtube.com/@voalearningenglish" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للقناة →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Podcasts Section - Updated -->
+            <div>
+                <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-200 pb-2 text-[#004b93]">
+                    🎧 بودكاست لتطوير مهارات الاستماع
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Podcast 1: The English We Speak -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">The English We Speak</h4>
+                        <p class="text-gray-600 text-sm mb-2">التعابير الشائعة (BBC)</p>
+                        <p class="text-gray-700">بودكاست قصير من BBC Learning English، يركز على شرح التعابير الاصطلاحية في الحياة اليومية.</p>
+                        <a href="https://www.bbc.co.uk/learningenglish/features/the-english-we-speak" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للبودكاست →</a>
+                    </div>
+                    <!-- Podcast 2: Luke's English Podcast -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Luke's English Podcast</h4>
+                        <p class="text-gray-600 text-sm mb-2">اللهجة البريطانية ومواضيع متنوعة</p>
+                        <p class="text-gray-700">بودكاست ممتع وطويل يناسب المستويات المتوسطة والمتقدمة، ويغطي مواضيع متنوعة.</p>
+                        <a href="https://teacherluke.co.uk/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للبودكاست →</a>
+                    </div>
+                    <!-- Podcast 3: 6-Minute English (BBC Learning English) -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">6-Minute English</h4>
+                        <p class="text-gray-600 text-sm mb-2">بودكاست يومي (BBC)</p>
+                        <p class="text-gray-700">درس إنجليزي يومي مدته 6 دقائق، لمساعدتك على تطوير لغتك الإنجليزية.</p>
+                        <a href="https://www.bbc.co.uk/learningenglish/features/6-minute-english" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للبودكاست →</a>
+                    </div>
+                    <!-- Podcast 4: English Learning for Curious Minds -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">English Learning for Curious Minds</h4>
+                        <p class="text-gray-600 text-sm mb-2">مواضيع شيقة ومتقدمة</p>
+                        <p class="text-gray-700">بودكاست لتعلم الإنجليزية يغطي مواضيع متنوعة وشيقة لمستويات متوسطة ومتقدمة.</p>
+                        <a href="https://www.leonardoenglish.com/podcasts" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للبودكاست →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW SECTION: Writing and Grammar Tools -->
+            <div class="mb-8 mt-12">
+                <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-200 pb-2 text-[#004b93]">
+                    ✍️ أدوات مساعدة للكتابة والقواعد
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Grammarly</h4>
+                        <p class="text-gray-600 text-sm mb-2">مدقق إملائي ونحوي</p>
+                        <p class="text-gray-700">أداة قوية لمراجعة النصوص والكشف عن الأخطاء النحوية والإملائية وتحسين الأسلوب.</p>
+                        <a href="https://www.grammarly.com/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">جرب Grammarly →</a>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Hemingway Editor</h4>
+                        <p class="text-gray-600 text-sm mb-2">محرر لتبسيط الكتابة</p>
+                        <p class="text-gray-700">يساعدك على جعل كتاباتك أكثر وضوحاً وقوة عبر تحديد الجمل المعقدة والكلمات الزائدة.</p>
+                        <a href="http://www.hemingwayapp.com/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">اذهب للمحرر →</a>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Cambridge Dictionary</h4>
+                        <p class="text-gray-600 text-sm mb-2">قاموس وقواعد</p>
+                        <p class="text-gray-700">قاموس شامل يقدم تعريفات، أمثلة، ونطق للكلمات، بالإضافة إلى أقسام للقواعد النحوية.</p>
+                        <a href="https://dictionary.cambridge.org/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">تصفح القاموس →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW SECTION: Language Exchange and Practice Platforms -->
+            <div class="mb-8 mt-12">
+                <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-200 pb-2 text-[#004b93]">
+                    🗣️ منصات لتبادل اللغة والممارسة
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Duolingo</h4>
+                        <p class="text-gray-600 text-sm mb-2">تطبيق لتعلم اللغات</p>
+                        <p class="text-gray-700">منصة تفاعلية وشيقة لتعلم وممارسة اللغة الإنجليزية من خلال الألعاب والتمارين.</p>
+                        <a href="https://www.duolingo.com/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">ابدأ التعلم →</a>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">Tandem</h4>
+                        <p class="text-gray-600 text-sm mb-2">تبادل لغوي مع متحدثين أصليين</p>
+                        <p class="text-gray-700">تطبيق يربطك بمتحدثين أصليين للغة الإنجليزية لممارسة المحادثة وتبادل اللغات.</p>
+                        <a href="https://www.tandem.net/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">انضم إلى المجتمع →</a>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-200 hover:bg-gray-200 transition-colors">
+                        <h4 class="text-lg font-bold mb-2 text-[#004b93]">ConversationExchange.com</h4>
+                        <p class="text-gray-600 text-sm mb-2">موقع لممارسة المحادثة</p>
+                        <p class="text-gray-700">اعثر على شركاء لغويين لممارسة المحادثة الكتابية أو الصوتية عبر الإنترنت.</p>
+                        <a href="https://www.conversationexchange.com/" target="_blank" class="text-blue-600 hover:underline mt-2 inline-block transition-colors">ابدأ المحادثة →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Section - Updated Content -->
+        <div id="services-section" class="main-section hidden">
+            <h2 class="text-2xl font-bold mb-6 text-[#004b93] flex items-center">
+                <svg class="h-8 w-8 ml-3 text-blue-500" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                خدماتنا
+            </h2>
+            <p class="text-gray-700 mb-8">
+                نقدم مجموعة من الخدمات لمساعدتك في رحلتك الأكاديمية والمهنية.
+            </p>
+
+            <h3 class="text-xl font-bold mb-4 border-b-2 border-green-400 pb-2 text-[#004b93]">
+                ✅ خدمات مجانية
+            </h3>
+            <p class="text-gray-600 mb-6">
+                استفد من هذه الخدمات المجانية لتطوير مهاراتك الأكاديمية واللغوية. عند الضغط على أي خدمة، سيتم تحويلك مباشرةً للتواصل معنا عبر واتساب.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                <!-- Service Item: تحضير للمقابلات الشفهية والعملي - UPDATED with background image -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمة%20التحضير%20للامتحانات%20الشفهية%20والمقابلات%20المجانية." target="_blank" 
+                   class="service-item free-service interview-prep" 
+                   style="background-image: url('https://blog.drjobpro.com/wp-content/uploads/2021/02/%D8%A5%D9%86%D9%87%D8%A7%D8%A1-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%A8%D9%84%D8%A9-%D9%85%D8%A7%D8%B0%D8%A7-%D8%AA%D9%82%D9%88%D9%84-%D9%81%D9%8A-%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%A8%D9%84%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84%D8%9F.jpg');">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 0C462.9 0 512 30.6 512 67.8c0 29.4-23.4 54.3-52.6 57.9L512 192c0 23.5-19.1 42.6-42.6 42.6H42.6C19.1 234.6 0 215.5 0 192V67.8C0 30.6 49.1 0 96 0h320zM320 288c0-35.3-28.7-64-64-64s-64 28.7-64 64 28.7 64 64 64 64-28.7 64-64zM544 288v96c0 26.5-21.5 48-48 48H352V288h192zM224 448c0 17.7-14.3 32-32 32H64c-17.7 0-32-14.3-32-32V288h192v160zm192-32c0 17.7-14.3 32-32 32h-64c-17.7 0-32-14.3-32-32V288h128v128z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-white">تحضير للمقابلات الشفهية والعملي</h3>
+                    <p class="text-white opacity-90">جلسات تدريب فردية وجماعية لتحسين مهارات المحادثة والاستعداد لـ:
+                        <ul class="list-disc list-inside text-white opacity-90 text-sm mt-2">
+                            <li>**مقابلات الوظائف:** للتحضير الفعّال لسوق العمل.</li>
+                            <li>**المواد العملية الجامعية:** مثل التربية العملية وELT.</li>
+                        </ul>
+                    </p>
+                    <span class="text-green-300 font-bold mt-2">خدمة مجانية!</span>
+                </a>
+
+                <!-- Service Item: استشارات أكاديمية ومهنية -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمة%20الاستشارات%20الأكاديمية%20والمهنية%20المجانية." target="_blank" class="service-item free-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 96C0 78.3 14.3 64 32 64H64c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM128 128H288c17.7 0 32 14.3 32 32s-14.3 32-32 32H128c-17.7 0-32-14.3-32-32s14.3-32 32-32zM352 96c0-17.7-14.3-32-32-32H288c-17.7 0-32 14.3-32 32s14.3 32 32 32h32c17.7 0 32-14.3 32-32zM32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32H64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zM128 224H288c17.7 0 32 14.3 32 32s-14.3 32-32 32H128c-17.7 0-32-14.3-32-32s14.3-32 32-32zM352 224c-17.7 0-32 14.3-32 32s14.3 32 32 32h32c17.7 0 32-14.3 32-32s-14.3-32-32-32zM160 384c-17.7 0-32 14.3-32 32v32c0 17.7 14.3 32 32 32h64c17.7 0 32-14.3 32-32v-32c0-17.7-14.3-32-32-32h-64zM256 96c0-17.7-14.3-32-32-32H160c-17.7 0-32 14.3-32 32s14.3 32 32 32h64c17.7 0 32-14.3 32-32z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">استشارات أكاديمية ومهنية</h3>
+                    <p class="text-gray-700">تقديم نصائح وإرشادات حول التخصصات الدراسية، التخطيط الأكاديمي، والمسارات المهنية بعد التخرج.</p>
+                    <span class="text-green-700 font-bold mt-2">خدمة مجانية!</span>
+                </a>
+
+                <!-- Service Item: دعم تعلم اللغة الإنجليزية -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمة%20دعم%20تعلم%20اللغة%20الإنجليزية%20المجانية." target="_blank" class="service-item free-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 128C0 92.7 28.7 64 64 64H224V40c0-13.3 10.7-24 24-24s24 10.7 24 24V64H384c35.3 0 64 28.7 64 64V256H576c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128zM320 256c0 17.7 14.3 32 32 32h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H352c-17.7 0-32 14.3-32 32z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">دعم تعلم اللغة</h3>
+                    <p class="text-gray-700">مصادر إضافية ومراجعات لتعزيز مهارات اللغة الإنجليزية الأربع: القراءة، الكتابة، الاستماع، والمحادثة.</p>
+                    <span class="text-green-700 font-bold mt-2">خدمة مجانية!</span>
+                </a>
+
+                <!-- Service Item: مساعدة في الأبحاث وكتابة المراجع -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمة%20المساعدة%20في%20الأبحاث%20وكتابة%20المراجع%20المجانية." target="_blank" class="service-item free-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.1-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zm-96 0c0-53-43-96-96-96s-96 43-96 96s43 96 96 96s96-43 96-96zm-48-96c0-8.8-7.2-16-16-16H208c-8.8 0-16 7.2-16 16v48h-48c-8.8 0-16 7.2-16 16s7.2 16 16 16h48v48c0 8.8 7.2 16 16 16s16-7.2 16-16v-48h48c8.8 0 16-7.2 16-16s-7.2-16-16-16h-48v-48z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">مساعدة في الأبحاث</h3>
+                    <p class="text-gray-700">توجيه شامل في هيكلة الأبحاث، البحث عن المصادر، وكتابة المراجع بأساليب التوثيق المختلفة.</p>
+                    <span class="text-green-700 font-bold mt-2">خدمة مجانية!</span>
+                </a>
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 border-b-2 border-blue-400 pb-2 text-[#004b93]">
+                💰 خدمات مدفوعة
+            </h3>
+            <p class="text-gray-600 mb-6">
+                تصفح خدماتنا المدفوعة التي تقدم دعماً متخصصاً وشاملاً. للتواصل والاستفسار عن الأسعار، يرجى الضغط على الخدمة المفضلة لديك.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Service Item: التدقيق اللغوي -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمة%20التدقيق%20اللغوي%20المدفوعة." target="_blank" class="service-item paid-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512c141.4 0 256-114.6 256-256S397.4 0 256 0S0 114.6 0 256S114.6 512 256 512zM369 209c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0L215 310.2 153 248.2c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9L201 344.2c9.4 9.4 24.6 9.4 33.9 0L369 209z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">تدقيق لغوي</h3>
+                    <p class="text-gray-700">مراجعة وتصحيح الأوراق البحثية، المقالات، والواجبات لضمان الدقة النحوية والإملائية وسلامة الأسلوب.</p>
+                    <span class="text-blue-700 font-bold mt-2">خدمة مدفوعة</span>
+                </a>
+
+                <!-- Service Item: خدمات الترجمة -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمات%20الترجمة%20المدفوعة." target="_blank" class="service-item paid-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M463.5 242.7l-71.1-71.1c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l30.2 30.2H256c-13.3 0-24 10.7-24 24s10.7 24 24 24h132.7l-30.2 30.2c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l71.1-71.1c9.4-9.4 9.4-24.6 0-33.9zm-35.3-219.7c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l71.1 71.1c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-71.1-71.1zm-324.2 71.1l71.1 71.1c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-30.2-30.2H256c13.3 0 24-10.7 24-24s-10.7-24-24-24H123.3l30.2-30.2c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-71.1 71.1c-9.4 9.4-9.4 24.6 0 33.9z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">خدمات الترجمة</h3>
+                    <p class="text-gray-700">نقدم خدمات ترجمة احترافية ودقيقة للمستندات الأكاديمية والشخصية من وإلى اللغة الإنجليزية.</p>
+                    <span class="text-blue-700 font-bold mt-2">خدمة مدفوعة</span>
+                </a>
+
+                <!-- Service Item: تدريس طلاب الجامعة -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمة%20تدريس%20طلاب%20الجامعة%20المدفوعة." target="_blank" class="service-item paid-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 224c0-17.7 14.3-32 32-32H96V105.7c0-29.4 23.9-53.3 53.3-53.3H298.7c29.4 0 53.3 23.9 53.3 53.3V192h64c17.7 0 32 14.3 32 32v256c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32V224zm320 0V105.7c0-17.7-14.3-32-32-32H149.3c-17.7 0-32 14.3-32 32V224h202.7zm112 16h64v64h-64v-64zm0 96h64v64h-64v-64zm0 96h64v64h-64v-64zM576 64c-17.7 0-32 14.3-32 32s14.3 32 32 32H608c17.7 0 32-14.3 32-32s-14.3-32-32-32H576z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">تدريس طلاب الجامعة</h3>
+                    <p class="text-gray-700">دروس خصوصية ودعم أكاديمي لطلاب الجامعة في مواد اللغة الإنجليزية والأدب.</p>
+                    <span class="text-blue-700 font-bold mt-2">خدمة مدفوعة</span>
+                </a>
+
+                <!-- Service Item: تدريس طلاب المدارس والثانوية -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بخدمة%20تدريس%20طلاب%20المدارس%20والثانوية%20المدفوعة." target="_blank" class="service-item paid-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 128C0 92.7 28.7 64 64 64H224V40c0-13.3 10.7-24 24-24s24 10.7 24 24V64H384c35.3 0 64 28.7 64 64V256H576c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128zM320 256c0 17.7 14.3 32 32 32h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H352c-17.7 0-32 14.3-32 32z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">تدريس طلاب المدارس والثانوية</h3>
+                    <p class="text-gray-700">دروس تقوية ومراجعات شاملة لطلاب المدارس والمرحلة الثانوية في اللغة الإنجليزية.</p>
+                    <span class="text-blue-700 font-bold mt-2">خدمة مدفوعة</span>
+                </a>
+
+                <!-- NEW Service Item: شراء ملخصات -->
+                <a href="https://wa.me/972568401548?text=مرحباً،%20أنا%20مهتم%20بشراء%20ملخصات%20لمواد%20تخصص%20اللغة%20الإنجليزية%20المدفوعة." target="_blank" class="service-item paid-service">
+                    <svg class="w-12 h-12 mb-4" fill="currentColor" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M448 304c0 14.7-11.3 26.7-26 27.5L343 336c-13.2 0-24 10.8-24 24s10.8 24 24 24h79c14.7 0 26-11.3 26-26s-11.3-26-26-26H352v-64c0-17.7-14.3-32-32-32H200c-13.3 0-24-10.7-24-24s10.7-24 24-24H352c17.7 0 32 14.3 32 32V256H416c14.7 0 26-11.3 26-26V160c0-14.7-11.3-26-26-26L343 134c-13.2 0-24-10.8-24-24s10.8-24 24-24h79c14.7 0 26-11.3 26-26s-11.3-26-26-26H352V32c0-17.7-14.3-32-32-32H32C14.3 0 0 14.3 0 32V480c0 17.7 14.3 32 32 32H416c17.7 0 32-14.3 32-32V304zM160 384c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32V192c0-17.7 14.3-32 32-32H128c17.7 0 32 14.3 32 32V384z"/></svg>
+                    <h3 class="text-xl font-bold mb-2 text-[#004b93]">شراء ملخصات لمواد تخصص اللغة الإنجليزية</h3>
+                    <p class="text-gray-700">نوفر ملخصات شاملة وموثوقة لجميع مواد تخصص اللغة الإنجليزية لتسهيل دراستك.</p>
+                    <span class="text-blue-700 font-bold mt-2">خدمة مدفوعة</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Footer -->
+    <footer class="footer-section">
+        <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8 text-center md:text-right">
+            <!-- About Us Column -->
+            <div class="footer-column">
+                <h4>عن منصة إتقان</h4>
+                <p class="text-sm leading-relaxed text-blue-100">
+                    منصة إتقان هي رفيقك الأكاديمي الشامل، مخصصة لطلاب اللغة الإنجليزية، نقدم أدوات وموارد لمساعدتك على التفوق في دراستك الجامعية، من حساب المعدل إلى ملفات المواد والمراجع المتخصصة.
+                </p>
+            </div>
+
+            <!-- Quick Links Column -->
+            <div class="footer-column">
+                <h4>روابط سريعة</h4>
+                <ul>
+                    <li><a href="#" onclick="showSection('gpa-tools')" class="hover:text-white hover:translate-x-1">أدوات الطالب</a></li>
+                    <li><a href="#" onclick="showSection('course-files-section')" class="hover:text-white hover:translate-x-1">ملفات المواد</a></li>
+                    <li><a href="#" onclick="showSection('course-tree-section')" class="hover:text-white hover:translate-x-1">شجرة المواد</a></li>
+                    <li><a href="#" onclick="showSection('library-section')" class="hover:text-white hover:translate-x-1">مكتبة المراجع</a></li>
+                    <li><a href="#" onclick="showSection('services-section')" class="hover:text-white hover:translate-x-1">خدماتنا</a></li>
+                    <li><a href="https://t.me/yazanxosaid" target="_blank" class="hover:text-white hover:translate-x-1">تيليجرام</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact Info Column -->
+            <div class="footer-column">
+                <h4>تواصل معنا</h4>
+                <p class="text-sm text-blue-100 mb-2">فلسطين. جنين</p>
+                <a href="mailto:yazanabokaheal@gmail.com" class="flex items-center justify-center md:justify-end text-blue-100 hover:text-white transition-colors mb-2">
+                    <svg class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    yazanabokaheal@gmail.com
+                </a>
+                <a href="https://wa.me/972568401548" target="_blank" class="flex items-center justify-center md:justify-end text-blue-100 hover:text-green-300 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="h-5 w-5 fill-current ml-2"><path d="M380.9 97.1C339.4 55.4 283.4 32 224.2 32c-97.1 0-176 78.9-176 176c0 36.3 11 70.3 32.2 99.4L32 480l105.4-29.6c27.1 14.9 57.3 23.6 88.8 23.6c97.1 0 176-78.9 176-176c0-59.2-23.4-115.2-64.9-156.9zM224.2 448c-30.8 0-60.9-8.8-87.8-25.2L74.8 448l18.4-64.3c-21.6-32.6-34.7-72.2-34.7-113.7c0-85.3 69.2-154.5 154.5-154.5c41.3 0 79.9 16.1 109.1 45.3c29.1 29.1 45.3 67.7 45.3 109.1c0 85.3-69.2 154.5-154.5 154.5zM337.3 294c-2.4-1.2-14.5-7.2-16.7-8.1-2.2-.9-3.8-1.3-5.4 1.3-1.6 2.6-6.2 7.2-7.6 8.6-1.4 1.4-2.8 1.6-5.2 .5-2.4-1.2-10.4-3.8-19.8-12.2-7.4-6.5-12.4-14.6-13.8-16.9-1.4-2.2-.1-3.4 1.1-4.7 1.2-1.2 2.6-2.6 3.8-3.9 1.2-1.2 1.6-2.4 2.4-4 .8-1.6 .4-3 .1-4.7-.3-1.6-2.4-5.8-3.4-8.1-1-.8-2-1.7-2.6-2.2-.6-.5-1.3-.9-2.2-.9-1 0-1.6-.2-2.6-.2-1 0-2.6.4-3.8 1.9-1.2 1.5-4.6 4.5-5.6 5.8-1 1.3-2 2.4-.8 4 1.2 1.6 4.5 7 5.6 8.3 1.1 1.2 2.1 1.3 3.4 .8 1.2-.5 7.8-3.2 9.4-4 1.6-.8 3.2-.2 4.4 1 1.2 1.2 4 11.2 4 12.6 0 1.4-1.2 2.6-2.4 3.8-1.2 1.2-2.6 1.3-3.8 .5z"/></svg>
+                    +972568401548
+                </a>
+            </div>
+
+            <!-- Social Media Column -->
+            <div class="footer-column lg:col-span-1 md:col-span-3">
+                <h4>تابعنا</h4>
+                <div class="flex justify-center md:justify-start space-x-4 space-x-reverse mt-4">
+                    <a href="https://www.facebook.com/yazanabokaheal0" target="_blank" class="social-icon">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.97 3.65 9.13 8.44 9.8V15.4H7.9V12h2.54V9.6c0-2.5 1.5-3.87 3.75-3.87 1.05 0 2.06.19 2.06.19v2.27h-1.17c-1.13 0-1.49.7-1.49 1.42V12h2.89l-.47 3.4h-2.42V21.8C18.35 21.13 22 16.97 22 12z"/></svg>
+                    </a>
+                    <a href="https://www.instagram.com/yazan.abokaheal/" target="_blank" class="social-icon">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4c0 3.2-2.6 5.8-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8C2 4.6 4.6 2 7.8 2zm-.2 2A2.88 2.88 0 005 6.88V16.12A2.88 2.88 0 007.88 19h8.24A2.88 2.88 0 0019 16.12V7.88A2.88 2.88 0 0016.12 5H7.8zm9.33 1.2A1.2 1.2 0 1116.12 6.8a1.2 1.2 0 011.01-1.6zm-3.1 3.51a4.52 4.52 0 110 9.04 4.52 4.52 0 010-9.04zm-.01 2.5a2.01 2.01 0 100 4.02 2.01 2.01 0 000-4.02z"/></svg>
+                    </a>
+                    <a href="https://t.me/yazanxosaid" target="_blank" class="social-icon">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.3 5.34l-1.66 8.01-1.63 7.86c-.19.92-.74 1.15-1.51.68l-4.17-3.07-2.01 1.93c-.23.23-.42.44-.8.44-.57 0-.76-.23-.87-.44L3 12.3c-.24-.91.56-1.57 1.77-1.12l13.72-5.34c.82-.3 1.58-.04 1.4.92z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="copyright text-center">
+            &copy; <span id="current-year"></span> منصة إتقان. جميع الحقوق محفوظة.
+            <p class="mt-1">صمم بواسطة <span class="font-bold">يزن أبو كحيل</span>.</p>
+        </div>
+    </footer>
+
+    <script>
+        // دالة لإظهار أو إخفاء قائمة "اتصل بنا"
+        function toggleContactMenu(event) {
+            event.preventDefault();
+            const contactMenu = document.getElementById('contact-menu');
+            if (contactMenu) {
+                contactMenu.classList.toggle('hidden');
+            }
+        }
+
+        // إخفاء القائمة عند النقر خارجها
+        document.addEventListener('click', function(event) {
+            const contactMenu = document.getElementById('contact-menu');
+            const contactLink = document.querySelector('a[onclick="toggleContactMenu(event)"]');
+            
+            if (contactMenu && contactLink && !contactMenu.contains(event.target) && !contactLink.contains(event.target)) {
+                contactMenu.classList.add('hidden');
+            }
+        });
+
+        // دالة للتبديل بين الأقسام الرئيسية مع تأثيرات الانتقال
+        let currentSectionId = 'hero-section'; 
+
+        function showSection(newSectionId) {
+            if (currentSectionId === newSectionId) {
+                return;
+            }
+
+            document.querySelectorAll('.main-section').forEach(section => {
+                if (!section.classList.contains('hidden')) {
+                    section.classList.add('animate-out');
+                    section.addEventListener('animationend', function handler() {
+                        section.classList.add('hidden');
+                        section.classList.remove('animate-out');
+                        section.removeEventListener('animationend', handler);
+                    }, { once: true });
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+
+            const newSection = document.getElementById(newSectionId);
+            if (newSection) {
+                setTimeout(() => {
+                    newSection.classList.remove('hidden');
+                    newSection.classList.add('animate-in');
+                    newSection.addEventListener('animationend', function newHandler() {
+                        newSection.classList.remove('animate-in');
+                        newSection.removeEventListener('animationend', newHandler);
+                    }, { once: true });
+                }, 100);
+
+                if (newSectionId === 'gpa-tools') {
+                    setTimeout(() => {
+                        const btnGpaConvert = document.getElementById('btn-gpa-convert');
+                        if (btnGpaConvert) {
+                            showGpaTool('gpa-convert-wrapper', btnGpaConvert);
+                        }
+                    }, 200); 
+                }
+            }
+            currentSectionId = newSectionId;
+        }
+
+        // دالة لإظهار محتوى أداة معدل تراكمي محددة وتفعيل زرها
+        function showGpaTool(toolContentId, clickedButton) {
+            document.querySelectorAll('.gpa-tool-content').forEach(div => {
+                div.classList.add('hidden');
+            });
+
+            document.querySelectorAll('.gpa-tool-button').forEach(button => {
+                button.classList.remove('active-tool');
+            });
+
+            const selectedContent = document.getElementById(toolContentId);
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            if (clickedButton) {
+                clickedButton.classList.add('active-tool');
+            }
+        }
+
+        // دالة لحفظ البيانات في Local Storage
+        function saveData() {
+            const prevGpaInput = document.getElementById('prev-gpa');
+            const prevHoursInput = document.getElementById('prev-hours');
+            const subjectRows = document.querySelectorAll('#subjects-container .subject-row');
+            const subjects = [];
+
+            subjectRows.forEach(row => {
+                const hoursInput = row.querySelector('.subject-hours');
+                const gradeInput = row.querySelector('.subject-grade');
+                const isRepeatedCheckbox = row.querySelector('.is-repeated');
+                const prevGradeInput = row.querySelector('.prev-grade');
+
+                const hours = hoursInput ? hoursInput.value : '';
+                const grade = gradeInput ? gradeInput.value : '';
+                const isRepeated = isRepeatedCheckbox ? isRepeatedCheckbox.checked : false;
+                const prevGrade = prevGradeInput ? prevGradeInput.value : '';
+
+                subjects.push({ hours, grade, isRepeated, prevGrade });
+            });
+            const data = { 
+                prevGpa: prevGpaInput ? prevGpaInput.value : '', 
+                prevHours: prevHoursInput ? prevHoursInput.value : '', 
+                subjects 
+            };
+            localStorage.setItem('gpa_data', JSON.stringify(data));
+        }
+
+        // دالة لتحميل البيانات من Local Storage عند فتح الصفحة
+        function loadData() {
+            const dataString = localStorage.getItem('gpa_data');
+            if (dataString) {
+                const data = JSON.parse(dataString);
+                const prevGpaInput = document.getElementById('prev-gpa');
+                const prevHoursInput = document.getElementById('prev-hours');
+
+                if (prevGpaInput) prevGpaInput.value = data.prevGpa || '';
+                if (prevHoursInput) prevHoursInput.value = data.prevHours || '';
+
+                const container = document.getElementById('subjects-container');
+                if (container) {
+                    container.innerHTML = '';
+                    
+                    if (data.subjects && data.subjects.length > 0) {
+                        data.subjects.forEach(subject => {
+                            addSubjectRow(subject.hours, subject.grade, subject.isRepeated, subject.prevGrade);
+                        });
+                    } else {
+                        createInitialSubjects();
+                    }
+                }
+            } else {
+                createInitialSubjects();
+            }
+        }
+
+        // دالة لتحويل المعدل بين 100 و 4
+        function convertGPA(value, type) {
+            const gpa100Input = document.getElementById('gpa100');
+            const gpa4Input = document.getElementById('gpa4');
+            const resultElement = document.getElementById('gpa-result');
+
+            if (value === '') {
+                resultElement.textContent = '...';
+                if (type === 'to4' && gpa4Input) {
+                    gpa4Input.value = '';
+                } else if (gpa100Input) {
+                    gpa100Input.value = '';
+                }
+                return;
+            }
+
+            const val = parseFloat(value);
+            if (isNaN(val)) {
+                resultElement.textContent = 'يرجى إدخال رقم صالح.';
+                return;
+            }
+
+            if (type === 'to4') {
+                if (val < 0 || val > 100) {
+                    resultElement.textContent = 'المعدل يجب أن يكون بين 0 و 100.';
+                    if (gpa4Input) gpa4Input.value = '';
+                    return;
+                }
+                const gpa4 = (val * 4) / 100;
+                resultElement.textContent = `المعدل من 4 هو: ${gpa4.toFixed(2)}`;
+                if (gpa4Input) gpa4Input.value = gpa4.toFixed(2);
+            } else if (type === 'to100') {
+                if (val < 0 || val > 4) {
+                    resultElement.textContent = 'المعدل يجب أن يكون بين 0 و 4.';
+                    if (gpa100Input) gpa100Input.value = '';
+                    return;
+                }
+                const gpa100 = (val * 100) / 4;
+                resultElement.textContent = `المعدل من 100 هو: ${gpa100.toFixed(2)}`;
+                if (gpa100Input) gpa100Input.value = gpa100.toFixed(2);
+            }
+        }
+
+        // دالة لحساب علامة المادة الكلية
+        function calculateSubjectGrade() {
+            const midtermInput = document.getElementById('midterm');
+            const activityInput = document.getElementById('activity');
+            const finalInput = document.getElementById('final');
+            const resultElement = document.getElementById('grade-result');
+            
+            const midterm = parseFloat(midtermInput ? midtermInput.value : '');
+            const activity = parseFloat(activityInput ? activityInput.value : '');
+            const final = parseFloat(finalInput ? finalInput.value : '');
+            
+            if (isNaN(midterm) || midterm < 0 || midterm > 100 ||
+                isNaN(activity) || activity < 0 || activity > 100 ||
+                isNaN(final) || final < 0 || final > 100) {
+                resultElement.textContent = 'يرجى إدخال قيم صالحة (0-100) لجميع الحقول.';
+                resultElement.classList.add('text-red-600');
+                return;
+            } else {
+                resultElement.classList.remove('text-red-600');
+            }
+
+            const total = (midterm * 0.45) + (activity * 0.10) + (final * 0.45);
+            resultElement.textContent = `العلامة الكلية للمادة: ${total.toFixed(2)}`;
+        }
+
+        // دالة لحساب علامة النهائي المطلوبة
+        function calculateFinalNeeded() {
+            const midtermNeededInput = document.getElementById('midterm-needed');
+            const activityNeededInput = document.getElementById('activity-needed');
+            const totalNeededInput = document.getElementById('total-needed');
+            const resultElement = document.getElementById('final-needed-result');
+
+            const midterm = parseFloat(midtermNeededInput ? midtermNeededInput.value : '');
+            const activity = parseFloat(activityNeededInput ? activityNeededInput.value : '');
+            const totalNeeded = parseFloat(totalNeededInput ? totalNeededInput.value : '');
+
+            if (isNaN(midterm) || midterm < 0 || midterm > 100 ||
+                isNaN(activity) || activity < 0 || activity > 100 ||
+                isNaN(totalNeeded) || totalNeeded < 0 || totalNeeded > 100) {
+                resultElement.textContent = 'يرجى إدخال قيم صالحة (0-100) لجميع الحقول.';
+                resultElement.classList.add('text-red-600');
+                return;
+            } else {
+                resultElement.classList.remove('text-red-600');
+            }
+
+            const numerator = totalNeeded - (midterm * 0.45) - (activity * 0.10);
+            const finalNeeded = numerator / 0.45;
+
+            if (finalNeeded < 0) {
+                resultElement.textContent = `تحتاج لعلامة ${finalNeeded.toFixed(2)} في النهائي، وهو أمر مستحيل. راجع علاماتك أو العلامة المطلوبة.`;
+                resultElement.classList.add('text-red-600');
+            } else if (finalNeeded > 100) {
+                resultElement.textContent = `للأسف، لا يمكنك الوصول إلى هذه العلامة، تحتاج إلى ${finalNeeded.toFixed(2)} في النهائي.`;
+                resultElement.classList.add('text-red-600');
+            } else {
+                resultElement.textContent = `العلامة التي تحتاجها في النهائي هي: ${finalNeeded.toFixed(2)}`;
+                resultElement.classList.remove('text-red-600');
+            }
+        }
+        
+        // دالة لإضافة صف جديد للمادة مع إمكانية تحميل البيانات
+        function addSubjectRow(hours = '3', grade = '', isRepeated = false, prevGrade = '') {
+            const container = document.getElementById('subjects-container');
+            if (!container) return;
+
+            const newRow = document.createElement('div');
+            newRow.className = 'subject-row flex items-center space-x-4 space-x-reverse mb-4 p-4 rounded-lg bg-gray-50 border border-gray-200';
+            newRow.innerHTML = `
+                <div class="flex-grow flex items-center space-x-2 space-x-reverse">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="w-1/3">
+                        <label class="block text-gray-700 font-bold mb-2">الساعات</label>
+                        <input type="number" class="subject-hours input-field" value="${hours}" oninput="saveData()" placeholder="عدد الساعات">
+                    </div>
+                    <div class="w-1/3">
+                        <label class="block text-gray-700 font-bold mb-2">العلامة</label>
+                        <input type="number" class="subject-grade input-field" value="${grade}" oninput="saveData()" placeholder="العلامة">
+                    </div>
+                    <div class="w-1/3 flex items-center">
+                        <input type="checkbox" class="is-repeated w-6 h-6 ml-2" ${isRepeated ? 'checked' : ''} onchange="togglePreviousGrade(this); saveData();">
+                        <label class="text-gray-700 font-bold">مادة معادة؟</label>
+                    </div>
+                </div>
+                <div class="prev-grade-input w-1/4 ${isRepeated ? '' : 'hidden'}">
+                    <label class="block text-gray-700 font-bold mb-2">العلامة السابقة</label>
+                    <input type="number" class="prev-grade input-field" value="${prevGrade}" oninput="saveData()" placeholder="">
+                </div>
+                <button onclick="removeSubjectRow(this)" class="bg-red-500 text-white rounded-full p-2 h-10 w-10 flex items-center justify-center hover:bg-red-600 transition-colors ml-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            `;
+            container.appendChild(newRow);
+        }
+
+        // دالة لحذف صف المادة
+        function removeSubjectRow(button) {
+            const row = button.closest('.subject-row');
+            if (row) {
+                row.remove();
+                saveData();
+            }
+        }
+
+        // دالة لإظهار أو إخفاء حقل العلامة السابقة
+        function togglePreviousGrade(checkbox) {
+            const prevGradeInputDiv = checkbox.closest('.subject-row').querySelector('.prev-grade-input');
+            if (prevGradeInputDiv) {
+                if (checkbox.checked) {
+                    prevGradeInputDiv.classList.remove('hidden');
+                } else {
+                    prevGradeInputDiv.classList.add('hidden');
+                    const prevGradeInput = prevGradeInputDiv.querySelector('.prev-grade');
+                    if (prevGradeInput) {
+                        prevGradeInput.value = '';
+                    }
+                }
+            }
+        }
+
+        // دالة لحساب المعدل التراكمي
+        function calculateCumulativeGPA() {
+            const prevGpaInput = document.getElementById('prev-gpa');
+            const prevHoursInput = document.getElementById('prev-hours');
+            
+            const semesterGpaResultElement = document.getElementById('semester-gpa-result');
+            const cumulativeGpaResultElement = document.getElementById('cumulative-gpa-result');
+            const totalHoursResultElement = document.getElementById('total-hours-result');
+            const errorMessageElement = document.getElementById('error-message');
+            
+            errorMessageElement.style.display = 'none';
+
+            const prevGpa = parseFloat(prevGpaInput ? prevGpaInput.value : '');
+            const prevHours = parseInt(prevHoursInput ? prevHoursInput.value : '');
+            
+            if (isNaN(prevGpa) || prevGpa < 0 || prevGpa > 100 ||
+                isNaN(prevHours) || prevHours < 0) {
+                errorMessageElement.textContent = 'يرجى إدخال معدل وساعات الفصل السابق بشكل صحيح (المعدل 0-100، الساعات ≥ 0).';
+                errorMessageElement.style.display = 'block';
+                semesterGpaResultElement.textContent = '...';
+                cumulativeGpaResultElement.textContent = '...';
+                totalHoursResultElement.textContent = '...';
+                return;
+            }
+
+            let totalSemesterGradePoints = 0;
+            let totalSemesterHours = 0;
+            
+            let newTotalGradePoints = prevGpa * prevHours;
+            let newTotalHours = prevHours;
+
+            const subjectRows = document.querySelectorAll('#subjects-container .subject-row');
+            let hasInputError = false;
+
+            subjectRows.forEach(row => {
+                const hoursInput = row.querySelector('.subject-hours');
+                const gradeInput = row.querySelector('.subject-grade');
+                const isRepeatedCheckbox = row.querySelector('.is-repeated');
+                const prevGradeInput = row.querySelector('.prev-grade');
+
+                const hours = parseInt(hoursInput ? hoursInput.value : '');
+                const grade = parseFloat(gradeInput ? gradeInput.value : '');
+                const isRepeated = isRepeatedCheckbox ? isRepeatedCheckbox.checked : false;
+                const prevGrade = parseFloat(prevGradeInput ? prevGradeInput.value : '');
+
+                if (isNaN(hours) || hours <= 0 || isNaN(grade) || grade < 0 || grade > 100) {
+                    errorMessageElement.textContent = 'يرجى التأكد من أن جميع الساعات والعلامات صالحة في جميع المواد (الساعات > 0، العلامات 0-100).';
+                    errorMessageElement.style.display = 'block';
+                    hasInputError = true;
+                    return;
+                }
+
+                if (isRepeated && (isNaN(prevGrade) || prevGrade < 0 || prevGrade > 100)) {
+                    errorMessageElement.textContent = 'يرجى إدخال العلامة السابقة بشكل صحيح (0-100) للمواد المعادة.';
+                    errorMessageElement.style.display = 'block';
+                    hasInputError = true;
+                    return;
+                }
+                
+                totalSemesterGradePoints += grade * hours;
+                totalSemesterHours += hours;
+
+                if (isRepeated) {
+                    newTotalGradePoints = newTotalGradePoints - (prevGrade * hours) + (grade * hours);
+                } else {
+                    newTotalGradePoints += (grade * hours);
+                    newTotalHours += hours;
+                }
+            });
+
+            if (hasInputError) {
+                semesterGpaResultElement.textContent = '...';
+                cumulativeGpaResultElement.textContent = '...';
+                totalHoursResultElement.textContent = '...';
+                return;
+            }
+
+            if (totalSemesterHours > 0) {
+                const semesterGPA = totalSemesterGradePoints / totalSemesterHours;
+                semesterGpaResultElement.textContent = semesterGPA.toFixed(2);
+            } else {
+                semesterGpaResultElement.textContent = '...';
+            }
+            
+            if (newTotalHours > 0) {
+                const cumulativeGPA = newTotalGradePoints / newTotalHours;
+                cumulativeGpaResultElement.textContent = cumulativeGPA.toFixed(2);
+                totalHoursResultElement.textContent = `إجمالي الساعات المقطوعة أصبح ${newTotalHours} ساعة`;
+            } else {
+                cumulativeGpaResultElement.textContent = '...';
+                totalHoursResultElement.textContent = '...';
+            }
+        }
+        
+        // دالة لإنشاء 6 صفوف مواد افتراضية
+        function createInitialSubjects() {
+            for (let i = 0; i < 6; i++) {
+                addSubjectRow();
+            }
+        }
+
+        // ----- Course Tree Logic -----
+
+        const courseData = {
+            "8150": { name: "Reading (I)", hours: "3", category: "أدب إنجليزي", level: "1", prereq: null, description: "مادة أساسية تهدف إلى تطوير مهارات القراءة والفهم باللغة الإنجليزية." },
+            "8250": { name: "English Language Study Skills", hours: "3", category: "أدب إنجليزي", level: "1", prereq: null, description: "تُركز على تطوير استراتيجيات الدراسة الفعالة والمهارات الأكاديمية الأساسية في اللغة الإنجليزية." },
+            "8153": { name: "Language Use", hours: "3", category: "أدب إنجليزي", level: "1", prereq: null, description: "تتناول الاستخدام العملي للغة الإنجليزية في سياقات مختلفة، مع التركيز على القواعد والمفردات." },
+            "0114": { name: "اللغة الانجليزية (2)", hours: "3", category: "أدب إنجليزي", level: "1", prereq: null, description: "مساق عام لجميع التخصصات يركز على أساسيات اللغة الإنجليزية." },
+            "8256": { name: "English Proficiency (1)", hours: "3", category: "أدب إنجليزي", level: "1", prereq: null, description: "مساق يهدف إلى تحسين مهارات اللغة الإنجليزية لدى الطلاب الفلسطينيين." },
+            
+            "8251": { name: "Reading (II)", hours: "3", category: "أدب إنجليزي", level: "2", prereq: "8150", description: "استكمال لمادة Reading I، مع نصوص أكثر تعقيداً وتركيز على القراءة التحليلية والنقدية." },
+            "8252": { name: "Structure(I)", hours: "3", category: "أدب إنجليزي", level: "2", prereq: null, description: "دراسة معمقة لقواعد اللغة الإنجليزية الأساسية وبنية الجملة." },
+            "8253": { name: "Writing(1)", hours: "3", category: "أدب إنجليزي", level: "2", prereq: null, description: "تهدف إلى تعليم المبادئ الأساسية للكتابة الأكاديمية، بما في ذلك كتابة المقالات." },
+            "8254": { name: "Vocabulary", hours: "3", category: "أدب إنجليزي", level: "2", prereq: null, description: "توسيع المفردات الإنجليزية من خلال استكشاف الكلمات في سياقات مختلفة." },
+            "8255": { name: "Listening Skills", hours: "3", category: "أدب إنجليزي", level: "2", prereq: null, description: "تنمية مهارات الاستماع الفعال باللغة الإنجليزية لفهم المحاضرات والمحادثات." },
+            "8259": { name: "Communication Skills", hours: "3", category: "أدب إنجليزي", level: "2", prereq: null, description: "تحسين مهارات التواصل الشفوي والكتابي اللازمة في البيئة الأكاديمية والمهنية." },
+            "8353": { name: "English Proficiency (2)", hours: "3", category: "أدب إنجليزي", level: "2", prereq: "8256", description: "يهدف هذا المساق إلى تحسين مهارات اللغة الإنجليزية لدى الطلاب من خلال موضوعات حديثة." },
+
+            "8258": { name: "Phonetics & Pronunciation", hours: "3", category: "أدب إنجليزي", level: "3", prereq: null, description: "دراسة الأصوات في اللغة الإنجليزية ومهارات النطق الصحيح." },
+            "8356": { name: "Writing(II)", hours: "3", category: "أدب إنجليزي", level: "3", prereq: "8253", description: "مادة متقدمة في الكتابة الأكاديمية، تشمل كتابة الأوراق البحثية والتقارير." },
+            "8355": { name: "Literature(2):A Survey of English Lit.", hours: "3", category: "أدب إنجليزي", level: "3", prereq: "8352", description: "نظرة عامة على الأدب الإنجليزي عبر العصور المختلفة، من العصور الوسطى حتى العصر الحديث." },
+            "8354": { name: "Structure(II)", hours: "3", category: "أدب إنجليزي", level: "3", prereq: "8252", description: "تحليل بنية الجمل المعقدة والقواعد المتقدمة في اللغة الإنجليزية." },
+            "8351": { name: "Introduction to Linguistics", hours: "3", category: "أدب إنجليزي", level: "3", prereq: null, description: "مقدمة لدراسة اللغة علمياً، تشمل فروع علم اللغة المختلفة." },
+            "8352": { name: "Literature(I):Literary Appreciation", hours: "3", category: "أدب إنجليزي", level: "3", prereq: null, description: "تُعلم الطلاب كيفية تحليل وفهم الأعمال الأدبية من خلال دراسة النصوص المختلفة." },
+            "8452": { name: "Translation(I)", hours: "3", category: "أدب إنجليزي", level: "3", prereq: null, description: "مقدمة لمبادئ وتقنيات الترجمة النظرية والعملية." },
+            "8359": { name: "Modern Short Fiction", hours: "3", category: "أدب إنجليزي", level: "3", prereq: "8352", description: "مادة مصممة لتدريب الطلاب على قراءة وتحليل وتقييم القصص القصيرة الحديثة." },
+            "8357": { name: "English for Specific Purposes", hours: "3", category: "أدب إنجليزي", level: "3", prereq: "8251", description: "مقدمة لمفهوم اللغة الإنجليزية لأغراض محددة (ESP) وتطبيقاتها العملية." },
+            "8358": { name: "Romantic Literature", hours: "3", category: "أدب إنجليزي", level: "3", prereq: "8352", description: "مقدمة للحركة الرومانسية في الشعر الإنجليزي، مع استعراض للشعراء الرومانسيين الرئيسيين." },
+
+            "8459": { name: "Discourse Analysis", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8351", description: "دراسة كيفية استخدام اللغة في التواصل لفهم المعنى والسياق الاجتماعي." },
+            "8499": { name: "مشروع التخرج", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8340", description: "مشروع بحثي مستقل يطبّق فيه الطالب المعارف والمهارات التي اكتسبها خلال دراسته." },
+            "8458": { name: "Applied Linguistics", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8351", description: "تطبيق النظريات اللغوية في مجالات عملية مثل تعليم اللغة." },
+            "8455": { name: "Twentieth Century American Literature", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8352", description: "استكشاف الأعمال الأدبية الأمريكية الكلاسيكية في القرن العشرين وتأثيراتها." },
+            "8453": { name: "Translation(II)", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8452", description: "مادة متقدمة في الترجمة بين اللغتين العربية والإنجليزية." },
+            "8451": { name: "Literature(III):The English Novel", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8352", description: "دراسة تاريخية وتحليلية للرواية الإنجليزية." },
+            "8340": { name: "مناهج البحث الأدبي واللغوي", hours: "3", category: "أدب إنجليزي", level: "4", prereq: null, description: "يتناول المقرر مفهوم البحث اللغوي والأدبي ومناهجه، وإعداد خطة البحث وصفات الباحث المتميز." },
+            "8454": { name: "Literature (IV) : Drama", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8352", description: "يهدف هذا المساق إلى تزويد الطلاب بالتدريب الكافي على قراءة وفهم وتقييم المسرحيات." },
+            "8457": { name: "Modern Literary Criticism", hours: "3", category: "أدب إنجليزي", level: "4", prereq: "8451", description: "دراسة للنظرية الأدبية الحديثة والنقد الأدبي في القرن العشرين." },
+            
+            // NEW Education Courses based on provided data
+            "5103": { name: "المناهج التربوي", hours: "3", category: "تربية", level: "1", prereq: null, description: "مادة أساسية تتناول مفاهيم وأسس المناهج التربوية." },
+            "5114": { name: "علم النفس التربوي", hours: "3", category: "تربية", level: "1", prereq: null, description: "دراسة للمبادئ النفسية وتطبيقها في السياق التربوي." },
+            
+            // Corrected syntax for 5204
+            "5204": { name: "طرائق التدريس والتدريب العامة", hours: "3", category: "تربية", level: "2", prereq: null, description: "مقدمة لأساليب وطرق التدريس والتدريب الفعالة." },
+
+            "5300": { name: "تكنولوجيا التعليم", hours: "3", category: "تربية", level: "3", prereq: null, description: "استخدام الأدوات والتقنيات التكنولوجية في العملية التعليمية. (نظري 2 – عملي 1)" },
+            "5301": { name: "إدارة الصف وتنظيمه", hours: "3", category: "تربية", level: "3", prereq: null, description: "تعلم مهارات إدارة البيئة الصفية وتنظيمها لخلق بيئة تعليمية فعالة." },
+            "5320": { name: "القياس والتقويم في التعلم والتعليم", hours: "3", category: "تربية", level: "3", prereq: null, description: "دراسة مبادئ تصميم الاختبارات، وتحليل النتائج وتقييم الأداء التعليمي." },
+            "5353": { name: "E.L.T Methodology (1)", hours: "3", category: "تربية", level: "3", prereq: null, description: "مقدمة لمنهجيات تدريس اللغة الإنجليزية. (نظري 2 – عملي 1)" },
+
+            "5420": { name: "تربية عملية (1)", hours: "2", category: "تربية", level: "4", prereq: null, description: "تدريب ميداني وتطبيق عملي للمهارات التدريسية. (نظري 1 – عملي 1)" },
+            "5425": { name: "تربية عملية (2)", hours: "2", category: "تربية", level: "4", prereq: "5420", description: "استكمال للتدريب الميداني مع تركيز أكبر على التطبيق العملي. (نظري 0 – عملي 3)" },
+            "5450": { name: "E.L.T Methodology (2)", hours: "3", category: "تربية", level: "4", prereq: "5353", description: "مناهج متقدمة في تدريس اللغة الإنجليزية. (نظري 2 – عملي 1)" },
+
+            // NEW Translation Courses based on provided data
+            "8260": { name: "Introduction to Translation", hours: "3", category: "ترجمة", level: "1", prereq: null, description: "تغطية المفاهيم الأساسية لنظرية وممارسة الترجمة، وأنواعها المختلفة. (نظري 3)" },
+            
+            "8261": { name: "Media and Political Translation", hours: "3", category: "ترجمة", level: "2", prereq: "8260", description: "التركيز على ترجمة النصوص الإعلامية والسياسية. (نظري 2 + عملي 1)" },
+            "8262": { name: "Legal Translation", hours: "3", category: "ترجمة", level: "2", prereq: "8260", description: "ترجمة النصوص القانونية والمصطلحات المرتبطة بها. (نظري 2 + عملي 1)" },
+            "8263": { name: "Scientific and Technical Translation", hours: "3", category: "ترجمة", level: "2", prereq: "8260", description: "ترجمة النصوص العلمية والتقنية في مجالات مختلفة. (نظري 2 + عملي 1)" },
+
+            "8363": { name: "Business and Economic Translation", hours: "3", category: "ترجمة", level: "3", prereq: "8260", description: "ترجمة النصوص التجارية والاقتصادية. (نظري 2 + عملي 1)" },
+            "8364": { name: "Literary and Religious Translation", hours: "3", category: "ترجمة", level: "3", prereq: "8262", description: "ترجمة النصوص الأدبية والدينية مع مراعاة الجوانب الثقافية. (نظري 2 + عملي 1)" },
+            "8365": { name: "Critical Writing & Criticism in Translation", hours: "3", category: "ترجمة", level: "3", prereq: "8260", description: "تطوير مهارات الكتابة النقدية والتحليل في مجال الترجمة. (نظري 2 + عملي 1)" },
+            "8366": { name: "Interpreting (simultaneous, whispering, consecutive)", hours: "3", category: "ترجمة", level: "3", prereq: "8260", description: "تطوير مهارات الترجمة الشفوية بأنواعها المختلفة. (نظري 2 + عملي 1)" },
+            
+            "8463": { name: "Editing and Proofreading", hours: "3", category: "ترجمة", level: "4", prereq: "8260", description: "تعلم مهارات تحرير النصوص المترجمة ومراجعتها. (نظري 2 + عملي 1)" },
+            "8464": { name: "Audiovisual Translation", hours: "3", category: "ترجمة", level: "4", prereq: "8260", description: "ترجمة الوسائط السمعية البصرية مثل الأفلام والمسلسلات. (نظري 2 + عملي 1)" },
+            "8465": { name: "Modern Translation Technologies", hours: "3", category: "ترجمة", level: "4", prereq: "8260", description: "استكشاف أحدث التقنيات والأدوات المستخدمة في صناعة الترجمة. (نظري 2 + عملي 1)" }
+        };
+
+        const courseTreeContainer = document.getElementById('course-tree-view');
+        const detailsPanel = document.getElementById('course-details-panel');
+        const detailsTitle = document.getElementById('details-title');
+        const detailsContent = document.getElementById('details-content');
+        const searchInput = document.getElementById('course-search');
+        let currentFocusedNode = null;
+
+        // دالة لإظهار تفاصيل المادة في اللوحة الجانبية
+        function showCourseDetails(courseId, highlight = false) {
+            const course = courseData[courseId];
+            if (!course) {
+                detailsTitle.textContent = 'المادة غير موجودة';
+                detailsContent.innerHTML = '<span class="text-red-500">لا يمكن العثور على تفاصيل هذه المادة.</span>';
+                return;
+            }
+
+            detailsTitle.textContent = `${course.name} (${courseId})`;
+
+            let contentHTML = `
+                <div class="space-y-4">
+                    <p class="text-lg font-medium"><span class="ml-2">📚</span> الفئة: <span class="font-bold">${course.category}</span></p>
+                    <p class="text-lg font-medium"><span class="ml-2">🎓</span> المستوى: <span class="font-bold">${course.level}</span></p>
+                    <p class="text-lg font-medium"><span class="ml-2">🕒</span> الساعات المعتمدة: <span class="font-bold">${course.hours}</span></p>
+                    <p class="text-lg font-medium"><span class="ml-2">📝</span> الوصف الكامل: <br>${course.description}</p>
+            `;
+
+            if (course.prereq) {
+                const prereqCourse = courseData[course.prereq];
+                const prereqName = prereqCourse ? prereqCourse.name : 'غير معروف';
+                contentHTML += `
+                    <p class="text-lg font-medium"><span class="ml-2">🔗</span> المتطلب السابق: <br>
+                        <a href="#" class="prereq-link" onclick="handlePrereqClick(event, '${course.prereq}')">
+                            ${prereqName} (${course.prereq})
+                        </a>
+                    </p>
+                `;
+            } else {
+                contentHTML += `<p class="text-lg font-medium"><span class="ml-2">🔗</span> المتطلب السابق: لا يوجد</p>`;
+            }
+            
+            contentHTML += `</div>`;
+            detailsContent.innerHTML = contentHTML;
+
+            document.querySelectorAll('.course-node.active').forEach(node => node.classList.remove('active'));
+            const selectedNode = document.getElementById(`node-${courseId}`);
+            if (selectedNode) {
+                selectedNode.classList.add('active');
+                if (highlight) {
+                    selectedNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        // التعامل مع النقر على روابط المتطلبات السابقة
+        function handlePrereqClick(event, courseId) {
+            event.preventDefault();
+            event.stopPropagation();
+            showCourseDetails(courseId, true);
+        }
+
+        // دالة لتجميع المواد حسب الفئة ثم المستوى
+        function groupCoursesByCategoryAndLevel(courses) {
+            const categorizedCourses = {};
+            for (const courseId in courses) {
+                const course = courses[courseId];
+                if (!categorizedCourses[course.category]) {
+                    categorizedCourses[course.category] = {};
+                }
+                if (!categorizedCourses[course.category][course.level]) {
+                    categorizedCourses[course.category][course.level] = [];
+                }
+                categorizedCourses[course.category][course.level].push(courseId);
+            }
+            return categorizedCourses;
+        }
+
+        // دالة لإنشاء وعرض شجرة المواد بناءً على الفئات والمستويات
+        function renderCourseTree() {
+            const categorizedCourses = groupCoursesByCategoryAndLevel(courseData);
+            if (!courseTreeContainer) return;
+            courseTreeContainer.innerHTML = '';
+            
+            const mainUl = document.createElement('ul');
+            mainUl.setAttribute('role', 'tree');
+            
+            const categories = Object.keys(categorizedCourses).sort();
+
+            categories.forEach(categoryName => {
+                const categoryLi = document.createElement('li');
+                categoryLi.id = `category-node-${categoryName.replace(/\s/g, '-')}`;
+                categoryLi.classList.add('category-node', 'collapsed');
+                categoryLi.setAttribute('role', 'treeitem');
+                categoryLi.setAttribute('aria-expanded', 'false');
+                categoryLi.setAttribute('tabindex', '-1');
+
+                const categoryHeader = document.createElement('div');
+                categoryHeader.className = 'category-header';
+                categoryHeader.innerHTML = `
+                    <span class="toggle-icon">▼</span>
+                    فئة: ${categoryName}
+                `;
+                categoryHeader.onclick = () => toggleNode(categoryLi);
+                categoryLi.appendChild(categoryHeader);
+
+                const levelsUl = document.createElement('ul');
+                levelsUl.className = 'nested';
+
+                const levels = Object.keys(categorizedCourses[categoryName]).sort((a, b) => parseInt(a) - parseInt(b));
+                
+                levels.forEach(level => {
+                    const levelLi = document.createElement('li');
+                    levelLi.id = `level-node-${categoryName.replace(/\s/g, '-')}-${level}`;
+                    levelLi.classList.add('level-node', 'collapsed');
+                    levelLi.setAttribute('role', 'treeitem');
+                    levelLi.setAttribute('aria-expanded', 'false');
+                    levelLi.setAttribute('tabindex', '-1');
+
+                    const levelHeader = document.createElement('div');
+                    levelHeader.className = 'course-node level-header';
+                    levelHeader.innerHTML = `
+                        <span class="toggle-icon">▼</span>
+                        المستوى ${level}
+                    `;
+                    levelHeader.onclick = () => toggleNode(levelLi);
+                    levelLi.appendChild(levelHeader);
+
+                    const coursesUl = document.createElement('ul');
+                    coursesUl.className = 'nested';
+                    
+                    const sortedCourseIds = categorizedCourses[categoryName][level].sort((a, b) => a.localeCompare(b));
+
+                    sortedCourseIds.forEach(courseId => {
+                        const course = courseData[courseId];
+                        const courseLi = document.createElement('li');
+                        courseLi.id = `node-${courseId}`;
+                        courseLi.setAttribute('role', 'treeitem');
+                        courseLi.setAttribute('tabindex', '-1');
+                        
+                        const courseDiv = document.createElement('div');
+                        courseDiv.className = 'course-node';
+                        courseDiv.innerHTML = `
+                            <span class="ml-2">📘</span>
+                            ${courseId} - ${course.name}
+                        `;
+                        courseDiv.onclick = () => showCourseDetails(courseId);
+                        
+                        courseLi.appendChild(courseDiv);
+                        coursesUl.appendChild(courseLi);
+                    });
+
+                    levelLi.appendChild(coursesUl);
+                    levelsUl.appendChild(levelLi);
+                });
+                
+                categoryLi.appendChild(levelsUl);
+                mainUl.appendChild(categoryLi);
+            });
+
+            courseTreeContainer.appendChild(mainUl);
+        }
+
+        // دالة للتعامل مع توسيع وطوي العقد (تعمل لكل من عقد الفئة والمستوى)
+        function toggleNode(liElement) {
+            liElement.classList.toggle('expanded');
+            if (liElement.classList.contains('expanded')) {
+                liElement.classList.remove('collapsed');
+                liElement.setAttribute('aria-expanded', 'true');
+            } else {
+                liElement.classList.add('collapsed');
+                liElement.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        // دالة لتوسيع/طوي جميع العقد
+        function toggleExpandAll(expand) {
+            const allNodes = document.querySelectorAll('.category-node, .level-node');
+            allNodes.forEach(node => {
+                if (expand) {
+                    node.classList.remove('collapsed');
+                    node.classList.add('expanded');
+                    node.setAttribute('aria-expanded', 'true');
+                } else {
+                    node.classList.remove('expanded');
+                    node.classList.add('collapsed');
+                    node.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        // دالة البحث المباشر
+        function filterTree() {
+            const query = searchInput.value.toLowerCase();
+            const allCourseNodes = document.querySelectorAll('.course-node:not(.level-header)');
+            
+            allCourseNodes.forEach(node => {
+                node.classList.remove('match');
+            });
+
+            if (query.trim() === '') {
+                toggleExpandAll(false);
+                return;
+            }
+            
+            toggleExpandAll(false); 
+
+            for (const courseId in courseData) {
+                const course = courseData[courseId];
+                if (courseId.includes(query) || course.name.toLowerCase().includes(query)) {
+                    const courseLi = document.getElementById(`node-${courseId}`);
+                    if (courseLi) {
+                        const courseDiv = courseLi.querySelector('.course-node');
+                        if (courseDiv) {
+                            courseDiv.classList.add('match');
+
+                            const levelLi = courseLi.closest('.level-node');
+                            if (levelLi) {
+                                levelLi.classList.add('expanded');
+                                levelLi.classList.remove('collapsed');
+                                levelLi.setAttribute('aria-expanded', 'true');
+
+                                const categoryLi = levelLi.closest('.category-node');
+                                if (categoryLi) {
+                                    categoryLi.classList.add('expanded');
+                                    categoryLi.classList.remove('collapsed');
+                                    categoryLi.setAttribute('aria-expanded', 'true');
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // عند تحميل الصفحة، يتم تحميل البيانات من Local Storage
+        window.onload = () => {
+            loadData();
+            renderCourseTree();
+            const currentYearElement = document.getElementById('current-year');
+            if (currentYearElement) {
+                currentYearElement.textContent = new Date().getFullYear().toString();
+            }
+            
+            showSection('hero-section');
+        };
+    </script>
+</body>
+</html>
